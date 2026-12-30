@@ -73,7 +73,7 @@ services:
 
   orders-db:
     <<: *datastore
-    image: postgres:17.11-trixie
+    image: postgres:19.0-trixie
     user: postgres # the image's own user (uid 999); the named volume inherits its ownership
     environment:
       POSTGRES_USER: orders
@@ -91,7 +91,7 @@ services:
   # A cache rebuilt from Kafka, so no persistence and no volume.
   redis:
     <<: *datastore
-    image: valkey/valkey:9.0.6-alpine
+    image: valkey/valkey:9.2.2-alpine
     user: "999:1000" # the image's valkey user
     read_only: true # writes nothing: no RDB snapshots, no AOF
     command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
@@ -105,7 +105,7 @@ services:
   # Single-node Kafka in KRaft mode (no ZooKeeper), the same version Strimzi runs in the cluster.
   kafka:
     <<: *datastore
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     environment:
       CLUSTER_ID: 418F3dCfTLS9UCRnWPqoYQ # any base64 UUID; fixed so the data volume survives restarts
       KAFKA_NODE_ID: 1
@@ -140,7 +140,7 @@ services:
   # Safe to re-run: existing topics are kept and their retention is set again.
   kafka-init:
     <<: *datastore
-    image: apache/kafka:4.3.1
+    image: apache/kafka:4.4.0
     restart: "no"
     depends_on:
       kafka: { condition: service_healthy }
